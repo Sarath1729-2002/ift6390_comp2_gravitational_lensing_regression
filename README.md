@@ -58,10 +58,12 @@ python scripts/blend.py                           # -> results/submission_blend*
 The Kaggle out-of-fold files were scored on validation copies made with a CUDA random generator on a T4. CUDA
 random numbers are not guaranteed to match on other GPU types, so we export the copies instead of regenerating
 them:
-1. In a Kaggle notebook (GPU on, competition data attached), run `kaggle/export_val_copies.py` in one cell, and
-   download `val_copies_kaggle.npz` into `data/` **before** starting the sweep. Every run prints which copies it
-   used (`validation copies: Kaggle export` vs `generated on CPU`).
-2. Copy `oof_*.npy` and `testpred_*.npy` from the Kaggle run output into `kaggle/`.
+1. Make `data/val_copies_kaggle.npz` **before** the sweep, either way:
+   - **cluster:** `sbatch slurm/export_val.sh`. It needs a **T4**, because PyTorch's large CUDA random draws only match on a GPU with the same layout as Kaggle's T4. The script refuses on other GPUs, and checks itself against Kaggle's saved centre predictions (it expects 0.96 px; a mismatch gives about 10 px).
+   - **Kaggle:** run `kaggle/export_val_copies.py` in one cell (GPU on) and download the file into `data/`.
+
+   Every run prints which copies it used (`validation copies: Kaggle export` vs `generated on CPU`).
+2. The Kaggle outputs of the Dec 3 run are already in `kaggle/`: `oof_*` and `testpred_*` for mt_w1.0, mt_w2.0, rc_cart_ref, rc_polar and rc_polar_ref. The logs, scripts and centres are in `kaggle/run_dec3/`.
 
 Without step 1 everything still works; only the CVs of blends that mix Kaggle and cluster models become
 optimistic (`blend.py` warns).

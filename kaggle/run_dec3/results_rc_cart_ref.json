@@ -1,0 +1,9 @@
+{
+  "cv_mae": 0.021597299575805664,
+  "cv_mae_no_centre_averaging": 0.021651058673858643,
+  "cv_mae_true_centres": 0.0193697624206543,
+  "epochs": 1000,
+  "jitter_px": 1.048437237739563,
+  "centre_run": "refine",
+  "view": "cart"
+}

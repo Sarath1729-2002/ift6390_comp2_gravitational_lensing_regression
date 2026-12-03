@@ -1,0 +1,171 @@
+[mt_w2.0_1000] torch 2.11.0+cu130 | device cuda:1 | epochs 1000 | weights centre 2.0, clean 2.0 | shifts square 10.0 px | width 32
+/kaggle/working/lens_mt.py:243: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[mt_w2.0_1000] fold 0 epoch  100: val MAE 0.0365 | centre error 2.02 px | clean L1 0.039
+[mt_w2.0_1000] fold 0 epoch  200: val MAE 0.0273 | centre error 1.74 px | clean L1 0.032
+[mt_w2.0_1000] fold 0 epoch  300: val MAE 0.0303 | centre error 1.56 px | clean L1 0.030
+[mt_w2.0_1000] fold 0 epoch  400: val MAE 0.0269 | centre error 1.50 px | clean L1 0.027
+[mt_w2.0_1000] fold 0 epoch  500: val MAE 0.0249 | centre error 1.41 px | clean L1 0.025
+[mt_w2.0_1000] fold 0 epoch  600: val MAE 0.0239 | centre error 1.31 px | clean L1 0.024
+[mt_w2.0_1000] fold 0 epoch  700: val MAE 0.0241 | centre error 1.15 px | clean L1 0.022
+[mt_w2.0_1000] fold 0 epoch  800: val MAE 0.0230 | centre error 1.08 px | clean L1 0.021
+[mt_w2.0_1000] fold 0 epoch  900: val MAE 0.0229 | centre error 1.07 px | clean L1 0.020
+[mt_w2.0_1000] fold 0 epoch 1000: val MAE 0.0230 | centre error 1.06 px | clean L1 0.020
+[mt_w2.0_1000] fold 1 epoch  100: val MAE 0.0330 | centre error 1.73 px | clean L1 0.037
+[mt_w2.0_1000] fold 1 epoch  200: val MAE 0.0304 | centre error 1.54 px | clean L1 0.035
+[mt_w2.0_1000] fold 1 epoch  300: val MAE 0.0285 | centre error 1.36 px | clean L1 0.031
+[mt_w2.0_1000] fold 1 epoch  400: val MAE 0.0257 | centre error 1.31 px | clean L1 0.029
+[mt_w2.0_1000] fold 1 epoch  500: val MAE 0.0307 | centre error 1.11 px | clean L1 0.025
+[mt_w2.0_1000] fold 1 epoch  600: val MAE 0.0242 | centre error 1.06 px | clean L1 0.024
+[mt_w2.0_1000] fold 1 epoch  700: val MAE 0.0229 | centre error 0.97 px | clean L1 0.022
+[mt_w2.0_1000] fold 1 epoch  800: val MAE 0.0217 | centre error 0.93 px | clean L1 0.021
+[mt_w2.0_1000] fold 1 epoch  900: val MAE 0.0217 | centre error 0.89 px | clean L1 0.020
+[mt_w2.0_1000] fold 1 epoch 1000: val MAE 0.0216 | centre error 0.89 px | clean L1 0.020
+[mt_w2.0_1000] fold 2 epoch  100: val MAE 0.0283 | centre error 1.87 px | clean L1 0.038
+[mt_w2.0_1000] fold 2 epoch  200: val MAE 0.0284 | centre error 1.66 px | clean L1 0.036
+[mt_w2.0_1000] fold 2 epoch  300: val MAE 0.0263 | centre error 1.44 px | clean L1 0.031
+[mt_w2.0_1000] fold 2 epoch  400: val MAE 0.0252 | centre error 1.33 px | clean L1 0.026
+[mt_w2.0_1000] fold 2 epoch  500: val MAE 0.0273 | centre error 1.27 px | clean L1 0.031
+[mt_w2.0_1000] fold 2 epoch  600: val MAE 0.0241 | centre error 1.19 px | clean L1 0.023
+[mt_w2.0_1000] fold 2 epoch  700: val MAE 0.0239 | centre error 1.08 px | clean L1 0.021
+[mt_w2.0_1000] fold 2 epoch  800: val MAE 0.0220 | centre error 0.98 px | clean L1 0.020
+[mt_w2.0_1000] fold 2 epoch  900: val MAE 0.0218 | centre error 0.97 px | clean L1 0.020
+[mt_w2.0_1000] fold 2 epoch 1000: val MAE 0.0217 | centre error 0.95 px | clean L1 0.020
+[mt_w2.0_1000] fold 3 epoch  100: val MAE 0.0286 | centre error 1.83 px | clean L1 0.039
+[mt_w2.0_1000] fold 3 epoch  200: val MAE 0.0286 | centre error 1.55 px | clean L1 0.034
+[mt_w2.0_1000] fold 3 epoch  300: val MAE 0.0242 | centre error 1.49 px | clean L1 0.029
+[mt_w2.0_1000] fold 3 epoch  400: val MAE 0.0286 | centre error 1.43 px | clean L1 0.027
+[mt_w2.0_1000] fold 3 epoch  500: val MAE 0.0253 | centre error 1.27 px | clean L1 0.025
+[mt_w2.0_1000] fold 3 epoch  600: val MAE 0.0221 | centre error 1.13 px | clean L1 0.024
+[mt_w2.0_1000] fold 3 epoch  700: val MAE 0.0220 | centre error 1.13 px | clean L1 0.021
+[mt_w2.0_1000] fold 3 epoch  800: val MAE 0.0211 | centre error 1.06 px | clean L1 0.020
+[mt_w2.0_1000] fold 3 epoch  900: val MAE 0.0213 | centre error 1.00 px | clean L1 0.020
+[mt_w2.0_1000] fold 3 epoch 1000: val MAE 0.0210 | centre error 1.02 px | clean L1 0.019
+[mt_w2.0_1000] fold 4 epoch  100: val MAE 0.0260 | centre error 1.76 px | clean L1 0.036
+[mt_w2.0_1000] fold 4 epoch  200: val MAE 0.0300 | centre error 1.53 px | clean L1 0.034
+[mt_w2.0_1000] fold 4 epoch  300: val MAE 0.0319 | centre error 1.36 px | clean L1 0.031
+[mt_w2.0_1000] fold 4 epoch  400: val MAE 0.0212 | centre error 1.30 px | clean L1 0.028
+[mt_w2.0_1000] fold 4 epoch  500: val MAE 0.0210 | centre error 1.15 px | clean L1 0.025
+[mt_w2.0_1000] fold 4 epoch  600: val MAE 0.0216 | centre error 1.08 px | clean L1 0.024
+[mt_w2.0_1000] fold 4 epoch  700: val MAE 0.0219 | centre error 0.98 px | clean L1 0.022
+[mt_w2.0_1000] fold 4 epoch  800: val MAE 0.0185 | centre error 0.91 px | clean L1 0.021
+[mt_w2.0_1000] fold 4 epoch  900: val MAE 0.0183 | centre error 0.92 px | clean L1 0.020
+[mt_w2.0_1000] fold 4 epoch 1000: val MAE 0.0182 | centre error 0.91 px | clean L1 0.020
+[mt_w2.0_1000] CV MAE 0.0211 (78.7 min) | test predictions: mean 11.575, std 0.144
+[mt_w2.0_1000] out-of-fold centre error: 0.96 px
+[rc_polar] torch 2.11.0+cu130 | device cuda:1 | epochs 1000 | jitter auto | centres from mt_w1.0_1000 | view polar | centre averaging True
+[rc_polar] centre error of mt_w1.0_1000: 1.02 px (per-axis 1.07); training jitter 1.07 px
+[rc_polar] fold 0 epoch  100: val MAE (predicted centres) 0.0299
+[rc_polar] fold 0 epoch  200: val MAE (predicted centres) 0.0266
+[rc_polar] fold 0 epoch  300: val MAE (predicted centres) 0.0267
+[rc_polar] fold 0 epoch  400: val MAE (predicted centres) 0.0258
+[rc_polar] fold 0 epoch  500: val MAE (predicted centres) 0.0249
+[rc_polar] fold 0 epoch  600: val MAE (predicted centres) 0.0237
+[rc_polar] fold 0 epoch  700: val MAE (predicted centres) 0.0240
+[rc_polar] fold 0 epoch  800: val MAE (predicted centres) 0.0246
+[rc_polar] fold 0 epoch  900: val MAE (predicted centres) 0.0236
+[rc_polar] fold 0 epoch 1000: val MAE (predicted centres) 0.0236
+[rc_polar] fold 0 done (25.7 min)
+[rc_polar] fold 1 epoch  100: val MAE (predicted centres) 0.0282
+[rc_polar] fold 1 epoch  200: val MAE (predicted centres) 0.0241
+[rc_polar] fold 1 epoch  300: val MAE (predicted centres) 0.0233
+[rc_polar] fold 1 epoch  400: val MAE (predicted centres) 0.0232
+[rc_polar] fold 1 epoch  500: val MAE (predicted centres) 0.0225
+[rc_polar] fold 1 epoch  600: val MAE (predicted centres) 0.0214
+[rc_polar] fold 1 epoch  700: val MAE (predicted centres) 0.0217
+[rc_polar] fold 1 epoch  800: val MAE (predicted centres) 0.0218
+[rc_polar] fold 1 epoch  900: val MAE (predicted centres) 0.0219
+[rc_polar] fold 1 epoch 1000: val MAE (predicted centres) 0.0219
+[rc_polar] fold 1 done (51.2 min)
+[rc_polar] fold 2 epoch  100: val MAE (predicted centres) 0.0233
+[rc_polar] fold 2 epoch  200: val MAE (predicted centres) 0.0269
+[rc_polar] fold 2 epoch  300: val MAE (predicted centres) 0.0232
+[rc_polar] fold 2 epoch  400: val MAE (predicted centres) 0.0236
+[rc_polar] fold 2 epoch  500: val MAE (predicted centres) 0.0244
+[rc_polar] fold 2 epoch  600: val MAE (predicted centres) 0.0220
+[rc_polar] fold 2 epoch  700: val MAE (predicted centres) 0.0235
+[rc_polar] fold 2 epoch  800: val MAE (predicted centres) 0.0218
+[rc_polar] fold 2 epoch  900: val MAE (predicted centres) 0.0221
+[rc_polar] fold 2 epoch 1000: val MAE (predicted centres) 0.0218
+[rc_polar] fold 2 done (76.7 min)
+[rc_polar] fold 3 epoch  100: val MAE (predicted centres) 0.0268
+[rc_polar] fold 3 epoch  200: val MAE (predicted centres) 0.0312
+[rc_polar] fold 3 epoch  300: val MAE (predicted centres) 0.0293
+[rc_polar] fold 3 epoch  400: val MAE (predicted centres) 0.0246
+[rc_polar] fold 3 epoch  500: val MAE (predicted centres) 0.0232
+[rc_polar] fold 3 epoch  600: val MAE (predicted centres) 0.0221
+[rc_polar] fold 3 epoch  700: val MAE (predicted centres) 0.0216
+[rc_polar] fold 3 epoch  800: val MAE (predicted centres) 0.0219
+[rc_polar] fold 3 epoch  900: val MAE (predicted centres) 0.0219
+[rc_polar] fold 3 epoch 1000: val MAE (predicted centres) 0.0219
+[rc_polar] fold 3 done (102.2 min)
+[rc_polar] fold 4 epoch  100: val MAE (predicted centres) 0.0254
+[rc_polar] fold 4 epoch  200: val MAE (predicted centres) 0.0207
+[rc_polar] fold 4 epoch  300: val MAE (predicted centres) 0.0216
+[rc_polar] fold 4 epoch  400: val MAE (predicted centres) 0.0214
+[rc_polar] fold 4 epoch  500: val MAE (predicted centres) 0.0209
+[rc_polar] fold 4 epoch  600: val MAE (predicted centres) 0.0196
+[rc_polar] fold 4 epoch  700: val MAE (predicted centres) 0.0198
+[rc_polar] fold 4 epoch  800: val MAE (predicted centres) 0.0195
+[rc_polar] fold 4 epoch  900: val MAE (predicted centres) 0.0194
+[rc_polar] fold 4 epoch 1000: val MAE (predicted centres) 0.0193
+[rc_polar] fold 4 done (127.6 min)
+[rc_polar] CV MAE 0.0215 (predicted centres, centre averaging) | without averaging 0.0217 | true centres 0.0193 (best case) | test predictions: mean 11.573, std 0.144
+[rc_polar_ref] torch 2.11.0+cu130 | device cuda:1 | epochs 1000 | jitter auto | centres from refine | view polar | centre averaging True
+[rc_polar_ref] centre error of refine: 0.89 px (per-axis 1.05); training jitter 1.05 px
+[rc_polar_ref] fold 0 epoch  100: val MAE (predicted centres) 0.0273
+[rc_polar_ref] fold 0 epoch  200: val MAE (predicted centres) 0.0250
+[rc_polar_ref] fold 0 epoch  300: val MAE (predicted centres) 0.0279
+[rc_polar_ref] fold 0 epoch  400: val MAE (predicted centres) 0.0242
+[rc_polar_ref] fold 0 epoch  500: val MAE (predicted centres) 0.0244
+[rc_polar_ref] fold 0 epoch  600: val MAE (predicted centres) 0.0235
+[rc_polar_ref] fold 0 epoch  700: val MAE (predicted centres) 0.0236
+[rc_polar_ref] fold 0 epoch  800: val MAE (predicted centres) 0.0238
+[rc_polar_ref] fold 0 epoch  900: val MAE (predicted centres) 0.0230
+[rc_polar_ref] fold 0 epoch 1000: val MAE (predicted centres) 0.0230
+[rc_polar_ref] fold 0 done (25.6 min)
+[rc_polar_ref] fold 1 epoch  100: val MAE (predicted centres) 0.0242
+[rc_polar_ref] fold 1 epoch  200: val MAE (predicted centres) 0.0232
+[rc_polar_ref] fold 1 epoch  300: val MAE (predicted centres) 0.0226
+[rc_polar_ref] fold 1 epoch  400: val MAE (predicted centres) 0.0220
+[rc_polar_ref] fold 1 epoch  500: val MAE (predicted centres) 0.0230
+[rc_polar_ref] fold 1 epoch  600: val MAE (predicted centres) 0.0226
+[rc_polar_ref] fold 1 epoch  700: val MAE (predicted centres) 0.0218
+[rc_polar_ref] fold 1 epoch  800: val MAE (predicted centres) 0.0217
+[rc_polar_ref] fold 1 epoch  900: val MAE (predicted centres) 0.0221
+[rc_polar_ref] fold 1 epoch 1000: val MAE (predicted centres) 0.0220
+[rc_polar_ref] fold 1 done (51.1 min)
+[rc_polar_ref] fold 2 epoch  100: val MAE (predicted centres) 0.0253
+[rc_polar_ref] fold 2 epoch  200: val MAE (predicted centres) 0.0217
+[rc_polar_ref] fold 2 epoch  300: val MAE (predicted centres) 0.0251
+[rc_polar_ref] fold 2 epoch  400: val MAE (predicted centres) 0.0226
+[rc_polar_ref] fold 2 epoch  500: val MAE (predicted centres) 0.0249
+[rc_polar_ref] fold 2 epoch  600: val MAE (predicted centres) 0.0210
+[rc_polar_ref] fold 2 epoch  700: val MAE (predicted centres) 0.0214
+[rc_polar_ref] fold 2 epoch  800: val MAE (predicted centres) 0.0211
+[rc_polar_ref] fold 2 epoch  900: val MAE (predicted centres) 0.0215
+[rc_polar_ref] fold 2 epoch 1000: val MAE (predicted centres) 0.0214
+[rc_polar_ref] fold 2 done (76.5 min)
+[rc_polar_ref] fold 3 epoch  100: val MAE (predicted centres) 0.0259
+[rc_polar_ref] fold 3 epoch  200: val MAE (predicted centres) 0.0255
+[rc_polar_ref] fold 3 epoch  300: val MAE (predicted centres) 0.0256
+[rc_polar_ref] fold 3 epoch  400: val MAE (predicted centres) 0.0224
+[rc_polar_ref] fold 3 epoch  500: val MAE (predicted centres) 0.0231
+[rc_polar_ref] fold 3 epoch  600: val MAE (predicted centres) 0.0221
+[rc_polar_ref] fold 3 epoch  700: val MAE (predicted centres) 0.0230
+[rc_polar_ref] fold 3 epoch  800: val MAE (predicted centres) 0.0220
+[rc_polar_ref] fold 3 epoch  900: val MAE (predicted centres) 0.0221
+[rc_polar_ref] fold 3 epoch 1000: val MAE (predicted centres) 0.0220
+[rc_polar_ref] fold 3 done (102.0 min)
+[rc_polar_ref] fold 4 epoch  100: val MAE (predicted centres) 0.0232
+[rc_polar_ref] fold 4 epoch  200: val MAE (predicted centres) 0.0214
+[rc_polar_ref] fold 4 epoch  300: val MAE (predicted centres) 0.0221
+[rc_polar_ref] fold 4 epoch  400: val MAE (predicted centres) 0.0207
+[rc_polar_ref] fold 4 epoch  500: val MAE (predicted centres) 0.0207
+[rc_polar_ref] fold 4 epoch  600: val MAE (predicted centres) 0.0201
+[rc_polar_ref] fold 4 epoch  700: val MAE (predicted centres) 0.0198
+[rc_polar_ref] fold 4 epoch  800: val MAE (predicted centres) 0.0200
+[rc_polar_ref] fold 4 epoch  900: val MAE (predicted centres) 0.0192
+[rc_polar_ref] fold 4 epoch 1000: val MAE (predicted centres) 0.0194
+[rc_polar_ref] fold 4 done (127.4 min)
+[rc_polar_ref] CV MAE 0.0214 (predicted centres, centre averaging) | without averaging 0.0216 | true centres 0.0193 (best case) | test predictions: mean 11.573, std 0.144

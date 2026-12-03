@@ -1,0 +1,8 @@
+{
+  "cv_mae": 0.021120426177978515,
+  "epochs": 1000,
+  "w_centre": 2.0,
+  "w_clean": 2.0,
+  "shift_shape": "square",
+  "shift_size": 10.0
+}

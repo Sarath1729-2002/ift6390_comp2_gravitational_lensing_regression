@@ -1,0 +1,24 @@
+model,cv_mae
+mt_w2.0_1000 + rc_polar_ref,0.020530344869506823
+mt_w2.0_1000 + rc_cart_ref + rc_polar_ref,0.020608416952504476
+mt_w2.0_1000 + rc_polar,0.02062689042594909
+mt_w2.0_1000 + rc_cart_ref + rc_polar + rc_polar_ref,0.020647742772956845
+mt_w2.0_1000 + rc_polar + rc_polar_ref,0.02065005008412678
+mt_w1.0_1000 + rc_polar_ref,0.020680365584960923
+mt_w2.0_1000 + rc_cart_ref + rc_polar,0.02068847859423829
+mt_w1.0_1000 + rc_cart_ref + rc_polar_ref,0.020714955470001215
+mt_w1.0_1000 + rc_cart_ref + rc_polar + rc_polar_ref,0.020723757602531433
+mt_w1.0_1000 + rc_polar + rc_polar_ref,0.02074623711350506
+mt_w1.0_1000 + rc_polar,0.020762149833999627
+mt_w1.0_1000 + rc_cart_ref + rc_polar,0.02079127412062579
+mt_w2.0_1000 + rc_cart_ref,0.020929046212188714
+rc_cart_ref + rc_polar_ref,0.02095023544320678
+rc_cart_ref + rc_polar + rc_polar_ref,0.02098357933703612
+rc_cart_ref + rc_polar,0.021062227667373652
+mt_w1.0_1000 + rc_cart_ref,0.021104479470397945
+mt_w2.0_1000,0.021120431750335688
+rc_polar + rc_polar_ref,0.021335483702438346
+rc_polar_ref,0.02138939416818236
+mt_w1.0_1000,0.021407778123504632
+rc_polar,0.021534619470031727
+rc_cart_ref,0.021597300533905024
