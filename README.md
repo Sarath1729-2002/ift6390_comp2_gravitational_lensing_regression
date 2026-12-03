@@ -28,7 +28,8 @@ data/                galaxy-mass-regression.zip (competition data)
 ## Steps on the cluster
 ```bash
 # 0) on the LOGIN node (it has internet; compute nodes do not)
-git clone <this repo> && cd lens-mass-pretrained
+git clone https://github.com/Sarath1729-2002/ift6390_comp2_gravitational_lensing_regression.git
+cd ift6390_comp2_gravitational_lensing_regression
 bash slurm/setup_env.sh            # venv in ~/envs/lens, unzip data, download weights, write sweep, run tests
                                    # (to use conda instead: export LENS_CONDA_ENV=<env> first)
 export SBATCH_ACCOUNT=def-<your PI>    # put it in ~/.bashrc
