@@ -1,0 +1,10 @@
+data/*.npy
+data/*.csv
+data/*.npz
+weights/
+runs/
+results/
+logs/
+__pycache__/
+.pytest_cache/
+*.pt
