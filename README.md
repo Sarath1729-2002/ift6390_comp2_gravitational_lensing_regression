@@ -25,41 +25,40 @@ tests/               pytest suite (CPU, ~2 min)
 data/                galaxy-mass-regression.zip (competition data)
 ```
 
-## Steps on the cluster
+## Steps on the cluster (TamIA: whole nodes of 4 H100s, small home quota)
 ```bash
-# 0) on the LOGIN node (it has internet; compute nodes do not)
+# 0) LOGIN node. Everything lives on $SCRATCH (env, caches, repo, runs); home is too small.
+cd $SCRATCH
 git clone https://github.com/Sarath1729-2002/ift6390_comp2_gravitational_lensing_regression.git
 cd ift6390_comp2_gravitational_lensing_regression
-bash slurm/setup_env.sh            # venv in ~/envs/lens, unzip data, download weights, write sweep, run tests
-                                   # (to use conda instead: export LENS_CONDA_ENV=<env> first)
-export SBATCH_ACCOUNT=def-<your PI>    # put it in ~/.bashrc
+bash slurm/setup_env.sh            # env on $SCRATCH (cluster wheels, one package at a time), data, weights, tests
+export SBATCH_ACCOUNT=<your account>   # put it in ~/.bashrc
 
-# 1) smoke test: one ~20-min job, every backbone 3 epochs on a GPU node, prints speed per backbone
+# 1) smoke test: one node job (~20 min), every backbone 3 epochs, 8 at a time; prints speed per backbone
 sbatch slurm/smoke.sh
-cat logs/lens_smoke_*.out          # last table = minutes per sweep fold and per full fold
+tail -30 logs/lens_smoke_*.out
 
-# 2) sweep: 40 configs x folds 0-1, 300 epochs (80 jobs)
-bash slurm/submit.sh slurm/configs/sweep.txt 1:00:00
+# 2) sweep: 80 lines (40 configs x folds 0-1, 300 epochs) -> 5 node jobs of 16 lines (8 workers x 2 rounds)
+bash slurm/submit.sh slurm/configs/sweep.txt 2:00:00
 
-# 3) rank + pick: prints the comparison table and a verdict, writes slurm/configs/full.txt
-python scripts/pick_full.py                       # default: top 4 configs x seeds 42 43 44 x 5 folds
-bash slurm/submit.sh slurm/configs/full.txt 3:00:00
+# 3) rank + pick, then the long runs (60 lines -> 4 node jobs)
+python scripts/pick_full.py
+bash slurm/submit.sh slurm/configs/full.txt 6:00:00
 
 # 4) assemble + blend with the Kaggle models
-python scripts/merge_folds.py runs/full           # -> results/oof_*, testpred_*, submission_*, cv_table.csv
-python scripts/blend.py                           # -> results/submission_blend*.csv
+python scripts/merge_folds.py runs/full
+python scripts/blend.py
 ```
-- **Resubmitting is safe:** finished folds are skipped. So after a timeout or preemption, run the same `submit.sh` line again.
-- **Partial results:** `pick_full.py` and `merge_folds.py` work on whatever has finished so far.
-- **Time limits:** take them from the smoke job's table and add a margin. 1:00:00 for the sweep and 3:00:00 for the full stage are safe on V100/A100.
-- **GPU type:** `export LENS_GPU=a100` (or v100, …) asks for a specific GPU.
+- Each node runs `LENS_PER_GPU` trainings per GPU (default 2; our models are small for an H100). Each line logs to `logs/<config>_line<i>.out`.
+- Resubmitting is safe: finished folds are skipped.
+- H200 nodes: `export LENS_GPU=h200:<gpus per node>`.
 
 ## Blending with the Kaggle models (same validation images)
 The Kaggle out-of-fold files were scored on validation copies made with a CUDA random generator on a T4. CUDA
 random numbers are not guaranteed to match on other GPU types, so we export the copies instead of regenerating
 them:
 1. Make `data/val_copies_kaggle.npz` **before** the sweep, either way:
-   - **cluster:** `sbatch slurm/export_val.sh`. It needs a **T4**, because PyTorch's large CUDA random draws only match on a GPU with the same layout as Kaggle's T4. The script refuses on other GPUs, and checks itself against Kaggle's saved centre predictions (it expects 0.96 px; a mismatch gives about 10 px).
+   - **cluster with T4 GPUs only (not TamIA):** `sbatch slurm/export_val.sh`. It needs a **T4**, because PyTorch's large CUDA random draws only match on a GPU with the same layout as Kaggle's T4. The script refuses on other GPUs, and checks itself against Kaggle's saved centre predictions (it expects 0.96 px; a mismatch gives about 10 px).
    - **Kaggle:** run `kaggle/export_val_copies.py` in one cell (GPU on) and download the file into `data/`.
 
    Every run prints which copies it used (`validation copies: Kaggle export` vs `generated on CPU`).

@@ -1,25 +1,34 @@
 #!/bin/bash
-# Run ONCE on the LOGIN node (needs internet), from the repo root:   bash slurm/setup_env.sh
-# 1) Python environment  2) unzip data  3) download pretrained weights  4) write the sweep  5) run the tests
+# Run ONCE on the LOGIN node (needs internet), from the repo root (clone the repo on $SCRATCH):
+#   bash slurm/setup_env.sh
+# 1) Python env on $SCRATCH  2) unzip data  3) download pretrained weights  4) write configs  5) run tests
 set -euo pipefail
 cd "$(dirname "$0")/.."
-module load StdEnv/2023 python/3.11 2>/dev/null || true
-
-if [ -z "${LENS_CONDA_ENV:-}" ] && [ ! -d "${LENS_VENV:-$HOME/envs/lens}" ]; then
-    virtualenv --no-download "${LENS_VENV:-$HOME/envs/lens}" 2>/dev/null || python -m venv "${LENS_VENV:-$HOME/envs/lens}"
-    source "${LENS_VENV:-$HOME/envs/lens}/bin/activate"
-    pip install --no-index --upgrade pip || pip install --upgrade pip
-    # Alliance wheelhouse first (--no-index); fall back to PyPI for anything missing there
-    pip install --no-index torch torchvision timm numpy pandas scikit-learn pytest \
-        || pip install torch torchvision timm numpy pandas scikit-learn pytest
-fi
 source slurm/env.sh
-unset HF_HUB_OFFLINE             # the login node may download
+unset HF_HUB_OFFLINE                        # the login node may download
+
+if [ -z "${LENS_CONDA_ENV:-}" ] && [ ! -f "$LENS_VENV/bin/activate" ]; then
+    mkdir -p "$(dirname "$LENS_VENV")"
+    virtualenv --no-download "$LENS_VENV" 2>/dev/null || python -m venv "$LENS_VENV"
+fi
+[ -z "${LENS_CONDA_ENV:-}" ] && source "$LENS_VENV/bin/activate"
+
+# one package at a time: the cluster wheelhouse first (--no-index, prebuilt for this cluster, no big
+# downloads); only a package missing there comes from PyPI, and then WITHOUT its dependencies, so PyPI never
+# pulls a second multi-GB torch
+for pkg in numpy pandas scikit-learn torch torchvision pyyaml safetensors huggingface_hub pytest timm; do
+    if pip install --no-index -q "$pkg" 2>/dev/null; then
+        echo "$pkg: from the cluster wheelhouse"
+    else
+        pip install --no-cache-dir --no-deps -q "$pkg" && echo "$pkg: from PyPI (no dependencies)"
+    fi
+done
+python -c "import torch, timm; print('torch', torch.__version__, 'cuda', torch.version.cuda, '| timm', timm.__version__)"
 
 [ -f data/train_images.npy ] || unzip -o -q data/galaxy-mass-regression.zip -d data/
 python scripts/fetch_weights.py
 python scripts/make_sweep.py
 mkdir -p logs runs results
 python -m pytest -q tests
-python -c "import torch, timm, numpy, pandas, sklearn; print('versions: torch', torch.__version__, '| timm', timm.__version__, '| numpy', numpy.__version__, '| pandas', pandas.__version__, '| sklearn', sklearn.__version__)" | tee results/versions.txt
-echo "setup done. Next: export SBATCH_ACCOUNT=def-<your PI>  then  sbatch slurm/smoke.sh"
+python -c "import torch, timm, numpy, pandas, sklearn; print('torch', torch.__version__, '| timm', timm.__version__, '| numpy', numpy.__version__, '| pandas', pandas.__version__, '| sklearn', sklearn.__version__)" | tee results/versions.txt
+echo "setup done. Next: export SBATCH_ACCOUNT=<your account>  then  sbatch slurm/smoke.sh"
