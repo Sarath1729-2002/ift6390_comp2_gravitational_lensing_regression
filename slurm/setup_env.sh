@@ -29,6 +29,6 @@ python -c "import torch, timm; print('torch', torch.__version__, 'cuda', torch.v
 python scripts/fetch_weights.py
 python scripts/make_sweep.py
 mkdir -p logs runs results
-python -m pytest -q tests
+python -m pytest -q tests --ignore=tests/test_pipeline.py   # fast checks; the slow end-to-end test runs in slurm/smoke.sh
 python -c "import torch, timm, numpy, pandas, sklearn; print('torch', torch.__version__, '| timm', timm.__version__, '| numpy', numpy.__version__, '| pandas', pandas.__version__, '| sklearn', sklearn.__version__)" | tee results/versions.txt
 echo "setup done. Next: export SBATCH_ACCOUNT=<your account>  then  sbatch slurm/smoke.sh"
