@@ -13,7 +13,14 @@ def config_name(c):
         base = f"scratch_w{c['width']}"
     else:
         base = f"{c['backbone']}_{c['img_size']}"
-    return f"{base}_lr{c['lr']:.0e}_pre{c['pretrained']}_ema{c['ema']}_wc{c['w_centre']}"
+    name = f"{base}_lr{c['lr']:.0e}_pre{c['pretrained']}_ema{c['ema']}_wc{c['w_centre']}"
+    if c.get("wd", 1e-4) != 1e-4:
+        name += f"_wd{c['wd']}"
+    if c.get("drop_path", 0.0) > 0:
+        name += f"_dp{c['drop_path']}"
+    if c.get("clip", 0.0) > 0:
+        name += f"_clip{c['clip']}"
+    return name
 
 
 def train_args(c, seed, fold, epochs, out_dir):
@@ -21,12 +28,14 @@ def train_args(c, seed, fold, epochs, out_dir):
     name = f"{config_name(c)}__s{seed}"
     return (f"--name {name} --backbone {c['backbone']} --img-size {c['img_size']} --pretrained {c['pretrained']}"
             f" --width {c['width']} --lr {c['lr']} --ema {c['ema']} --w-centre {c['w_centre']}"
-            f" --epochs {epochs} --fold {fold} --seed {seed} --out-dir {out_dir}")
+            f" --epochs {epochs} --fold {fold} --seed {seed} --out-dir {out_dir}"
+            f" --wd {c.get('wd', 1e-4)} --drop-path {c.get('drop_path', 0.0)} --clip {c.get('clip', 0.0)}")
 
 
-def make_config(backbone, img_size=128, lr=1e-3, pretrained=1, ema=0.999, w_centre=1.0, width=32):
+def make_config(backbone, img_size=128, lr=1e-3, pretrained=1, ema=0.999, w_centre=1.0, width=32,
+                wd=1e-4, drop_path=0.0, clip=0.0):
     return {"backbone": backbone, "img_size": img_size, "lr": lr, "pretrained": pretrained,
-            "ema": ema, "w_centre": w_centre, "width": width}
+            "ema": ema, "w_centre": w_centre, "width": width, "wd": wd, "drop_path": drop_path, "clip": clip}
 
 
 def sweep_configs():

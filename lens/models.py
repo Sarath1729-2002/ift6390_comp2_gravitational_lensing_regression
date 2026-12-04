@@ -46,28 +46,31 @@ class ScratchEncoder(nn.Module):
         return self.net(x)
 
 
-def make_backbone(name, pretrained, weights_dir="weights"):
+def make_backbone(name, pretrained, weights_dir="weights", drop_path=0.0):
     # timm network with 1 input channel and no classifier; returns a feature map (n, C, h, w).
     # Pretrained weights come from a local file (weights/<name>.pth, saved by scripts/fetch_weights.py on the
     # login node), because compute nodes have no internet. timm adapts the 3-channel first layer to 1 channel
     # by summing its RGB filters.
     if not pretrained:
-        return timm.create_model(name, pretrained=False, in_chans=1, num_classes=0, global_pool="")
+        return timm.create_model(name, pretrained=False, in_chans=1, num_classes=0, global_pool="",
+                                 drop_path_rate=drop_path)
     path = Path(weights_dir) / f"{name}.pth"
     if not path.exists():
         raise FileNotFoundError(f"{path} missing: run  python scripts/fetch_weights.py {name}  on the login node")
     return timm.create_model(name, pretrained=True, in_chans=1, num_classes=0, global_pool="",
+                             drop_path_rate=drop_path,
                              pretrained_cfg_overlay=dict(file=str(path)))
 
 
 class LensRegressor(nn.Module):
-    def __init__(self, backbone="resnet18", img_size=128, pretrained=True, width=32, weights_dir="weights"):
+    def __init__(self, backbone="resnet18", img_size=128, pretrained=True, width=32, weights_dir="weights",
+                 drop_path=0.0):
         super().__init__()
         if backbone == "scratch":
             self.encoder = ScratchEncoder(width)
             self.img_size = 64                            # the scratch network was designed for 64 px
         else:
-            self.encoder = make_backbone(backbone, pretrained, weights_dir)
+            self.encoder = make_backbone(backbone, pretrained, weights_dir, drop_path)
             self.img_size = img_size
         c = self.encoder.num_features
         self.mass_head = nn.Sequential(nn.Linear(2 * c, 256), nn.ReLU(), nn.Dropout(0.1), nn.Linear(256, 1))

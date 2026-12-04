@@ -28,6 +28,8 @@ def parse_args(argv=None):
     p.add_argument("--width", type=int, default=32, help="width of the scratch network")
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay")
+    p.add_argument("--drop-path", type=float, default=0.0, help="stochastic depth rate (ConvNeXt recipe: 0.1)")
+    p.add_argument("--clip", type=float, default=0.0, help="gradient norm clipping, 0 = off")
     p.add_argument("--epochs", type=int, default=1000)
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--w-centre", type=float, default=1.0, help="weight of the lens-centre helper loss")
@@ -97,7 +99,7 @@ def train_fold(args, data, fold, device):
     set_seed(args.seed * 1000 + fold)
     use_amp = device.startswith("cuda")
     model = LensRegressor(args.backbone, args.img_size, bool(args.pretrained), args.width,
-                          args.weights_dir).to(device)
+                          args.weights_dir, args.drop_path).to(device)
     model = model.to(memory_format=torch.channels_last)
     print(f"[{args.name}] fold {fold}: model ready ({time.strftime('%H:%M:%S')})", flush=True)
     ema = EMA(model, args.ema) if args.ema > 0 else None
@@ -129,6 +131,9 @@ def train_fold(args, data, fold, device):
                     loss = loss + args.w_centre * F.l1_loss(centre.float(), centre_px / 10)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            if args.clip > 0:                          # stops one bad batch from wrecking the model
+                scaler.unscale_(opt)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip)
             scaler.step(opt)
             scaler.update()
             sched.step()
