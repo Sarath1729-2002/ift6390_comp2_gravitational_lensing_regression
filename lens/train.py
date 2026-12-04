@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import torch
 import torch.nn.functional as F
 
@@ -30,6 +31,8 @@ def parse_args(argv=None):
     p.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay")
     p.add_argument("--drop-path", type=float, default=0.0, help="stochastic depth rate (ConvNeXt recipe: 0.1)")
     p.add_argument("--clip", type=float, default=0.0, help="gradient norm clipping, 0 = off")
+    p.add_argument("--pseudo", default="", help="submission csv whose predictions become labels for the "
+                   "test images, which are then trained on too (pseudo-labelling); empty = off")
     p.add_argument("--epochs", type=int, default=1000)
     p.add_argument("--batch", type=int, default=64)
     p.add_argument("--w-centre", type=float, default=1.0, help="weight of the lens-centre helper loss")
@@ -57,6 +60,19 @@ def dihedral(x, k, flip):
     # one of the 8 symmetries of the square: rotate by k * 90 degrees, then optionally mirror
     x = torch.rot90(x, k, dims=(2, 3))
     return torch.flip(x, dims=(3,)) if flip else x
+
+
+def random_dihedral(x):
+    # each image gets its own random rotation by k * 90 degrees and optional mirror (exact, keeps the noise)
+    k = torch.randint(0, 4, (len(x),), device=x.device)
+    out = x.clone()
+    for kk in range(1, 4):
+        pick = k == kk
+        if pick.any():
+            out[pick] = torch.rot90(x[pick], kk, dims=(2, 3))
+    mirror = torch.rand(len(x), device=x.device) < 0.5
+    out[mirror] = torch.flip(out[mirror], dims=(3,))
+    return out
 
 
 @torch.no_grad()
@@ -109,6 +125,15 @@ def train_fold(args, data, fold, device):
                                                 steps_per_epoch=steps_per_epoch)
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
     idx_all = torch.as_tensor(train_idx, device=device)
+    # pseudo-labelling: the real (noisy, shifted) test images with our best predictions as labels. Each step
+    # adds test images in proportion to their number (1036 test vs 1600 training -> 41 per batch of 64).
+    pseudo_y, pseudo_per_batch = None, 0
+    if args.pseudo:
+        labels = pd.read_csv(args.pseudo).sort_values("id")["log10_mass"].to_numpy()
+        pseudo_y = torch.tensor((labels - data.y_mean) / data.y_std, dtype=torch.float32, device=device)
+        pseudo_per_batch = round(args.batch * data.n_test / len(train_idx))
+        pseudo_order = torch.randperm(data.n_test, device=device)
+        pseudo_pos = 0
     y_val = data.y[val_idx]
     log_every = args.log_every or max(1, args.epochs // 10)
     history = []
@@ -123,12 +148,22 @@ def train_fold(args, data, fold, device):
             if len(idx) < 2:                           # batch norm needs at least 2 images
                 continue
             x, centre_px = data.training_batch(idx)    # fresh flip/rotation/shift + noise every time
+            target = data.y_t[idx]
+            n_real = len(idx)
+            if pseudo_y is not None:                   # append test images: only exact flips/rotations
+                if pseudo_pos + pseudo_per_batch > data.n_test:
+                    pseudo_order = torch.randperm(data.n_test, device=device)
+                    pseudo_pos = 0
+                t_idx = pseudo_order[pseudo_pos:pseudo_pos + pseudo_per_batch]
+                pseudo_pos += pseudo_per_batch
+                x = torch.cat([x, random_dihedral(data.x_test[t_idx])])
+                target = torch.cat([target, pseudo_y[t_idx]])
             x = x.contiguous(memory_format=torch.channels_last)
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=use_amp):
                 mass, centre = model(x)
-                loss = F.l1_loss(mass.float(), data.y_t[idx])
-                if args.w_centre > 0:
-                    loss = loss + args.w_centre * F.l1_loss(centre.float(), centre_px / 10)
+                loss = F.l1_loss(mass.float(), target)
+                if args.w_centre > 0:                  # centre known only for the simulated training images
+                    loss = loss + args.w_centre * F.l1_loss(centre[:n_real].float(), centre_px / 10)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             if args.clip > 0:                          # stops one bad batch from wrecking the model
