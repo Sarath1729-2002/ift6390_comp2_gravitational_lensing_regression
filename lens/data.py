@@ -39,8 +39,12 @@ def kfold_splits(n):
 class LensData:
     """Loads the competition data onto one device and provides the noise / geometry / normalisation."""
 
-    def __init__(self, data_dir, device, val_copies=None):
+    def __init__(self, data_dir, device, val_copies=None, aug="bilinear"):
+        # aug = "bilinear": any rotation angle and sub-pixel shift, by interpolation (blurs the clean image!)
+        # aug = "exact":    90-degree rotations, flips and whole-pixel shifts only: no interpolation, so the
+        #                   images keep the sharpness of the real test images (measured with power spectra)
         self.device = device
+        self.aug = aug
         data_dir = Path(data_dir)
         x_train = np.load(data_dir / "train_images.npy").astype(np.float32)     # noiseless, centred
         x_test = np.load(data_dir / "test_images.npy").astype(np.float32)       # noisy, off-centre
@@ -67,14 +71,14 @@ class LensData:
         # validation copies: every training image moved + noised ONCE, the same images for every run.
         # Preferred: the exact copies exported from Kaggle (so the out-of-fold predictions here and on Kaggle
         # are scored on the same images and can be blended). Otherwise: generated here on the CPU.
-        if val_copies is not None and Path(val_copies).exists():
+        if aug == "bilinear" and val_copies is not None and Path(val_copies).exists():
             saved = np.load(val_copies)
             noisy_val = torch.tensor(saved["noisy"], device=device)
             self.centre_val = torch.tensor(saved["centre"], device=device)
             self.val_source = f"Kaggle export ({val_copies})"
         else:
             noisy_val, self.centre_val = self.make_val_copies_cpu()
-            self.val_source = "generated on CPU (seed 42); NOT the Kaggle copies"
+            self.val_source = f"generated on CPU (seed 42, {aug} moves); NOT the Kaggle copies"
         self.x_val = self.normalise(noisy_val)
         self.x_test = self.normalise(self.raw_test)
 
@@ -90,6 +94,33 @@ class LensData:
 
     # ---- geometry -------------------------------------------------------------------------------------
     def move(self, x, generator=None):
+        if self.aug == "exact":
+            return self.move_exact(x, generator)
+        return self.move_bilinear(x, generator)
+
+    def move_exact(self, x, generator=None):
+        # random 90-degree rotation, flip and whole-pixel shift (+-10 px): every pixel is copied, none averaged.
+        # The shift pads with zeros (black sky) and crops, so nothing wraps around.
+        n, dev = len(x), x.device
+        k = torch.randint(0, 4, (n,), device=dev, generator=generator)
+        flip = torch.rand(n, device=dev, generator=generator) < 0.5
+        shift = torch.randint(-int(SHIFT_SIZE), int(SHIFT_SIZE) + 1, (n, 2), device=dev, generator=generator)
+        out = x.clone()
+        for kk in range(1, 4):
+            pick = k == kk
+            if pick.any():
+                out[pick] = torch.rot90(x[pick], kk, dims=(2, 3))
+        out[flip] = torch.flip(out[flip], dims=(3,))
+        pad = int(SHIFT_SIZE)
+        padded = F.pad(out, (pad, pad, pad, pad))
+        base = torch.arange(64, device=dev)
+        rows = (pad - shift[:, 1]).unsqueeze(1) + base               # (n, 64): content moves down by dy
+        cols = (pad - shift[:, 0]).unsqueeze(1) + base               # (n, 64): content moves right by dx
+        img = torch.arange(n, device=dev).view(n, 1, 1)
+        moved = padded[img, 0, rows.unsqueeze(2), cols.unsqueeze(1)].unsqueeze(1)
+        return moved, shift.float()                                   # centre (x, y) in pixels
+
+    def move_bilinear(self, x, generator=None):
         # random flip, rotation and shift of each clean image (black background, so no edge artefacts).
         # affine_grid maps output position p to input position A p + t. The lens centre (input 0) ends up at
         # p = -A^-1 t; we choose where it should land (centre_px) and solve for t. 1 pixel = 1/32 grid units.

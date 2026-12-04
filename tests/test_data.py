@@ -25,9 +25,10 @@ def test_test_noise_level_matches_measurement():
     assert 0.12 < noise.min() and noise.max() < 0.15
 
 
-def test_move_puts_lens_where_it_says(fake_data):
+@pytest.mark.parametrize("aug", ["bilinear", "exact"])
+def test_move_puts_lens_where_it_says(fake_data, aug):
     # move a ring centred at the image centre; its light-weighted centroid must land on centre_px
-    data = LensData(fake_data / "data", "cpu")
+    data = LensData(fake_data / "data", "cpu", aug=aug)
     x = torch.tensor(np.stack([ring_image(8)] * 64)).unsqueeze(1)
     moved, centre_px = data.move(x, torch.Generator().manual_seed(1))
     yy, xx = np.mgrid[0:64, 0:64]
@@ -77,3 +78,13 @@ def test_real_validation_copies_look_like_test(real):
     raw_val = torch.sinh(real.x_val * real.pix_std + real.pix_mean) * real.scale
     sim_noise = measure_test_noise(raw_val[:, 0].numpy())
     assert abs(np.median(sim_noise) - real.scale) < 0.005
+
+
+def test_exact_moves_copy_pixels(fake_data):
+    # no interpolation: the moved image holds exactly the same pixel values (just rearranged, plus black border)
+    data = LensData(fake_data / "data", "cpu", aug="exact")
+    x = torch.rand(16, 1, 64, 64)
+    moved, _ = data.move(x, torch.Generator().manual_seed(3))
+    for i in range(16):
+        vals = set(np.round(moved[i].flatten().numpy(), 6)) - {0.0}
+        assert vals <= set(np.round(x[i].flatten().numpy(), 6))

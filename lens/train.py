@@ -31,6 +31,8 @@ def parse_args(argv=None):
     p.add_argument("--wd", type=float, default=1e-4, help="AdamW weight decay")
     p.add_argument("--drop-path", type=float, default=0.0, help="stochastic depth rate (ConvNeXt recipe: 0.1)")
     p.add_argument("--clip", type=float, default=0.0, help="gradient norm clipping, 0 = off")
+    p.add_argument("--aug", default="bilinear", choices=["bilinear", "exact"],
+                   help="how training/validation images are moved (exact = no interpolation blur)")
     p.add_argument("--pseudo", default="", help="submission csv whose predictions become labels for the "
                    "test images, which are then trained on too (pseudo-labelling); empty = off")
     p.add_argument("--epochs", type=int, default=1000)
@@ -196,7 +198,7 @@ def main(argv=None):
     print(f"[{args.name}] python started ({time.strftime('%H:%M:%S')})", flush=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.backends.cudnn.benchmark = True
-    data = LensData(find_data_dir(args.data_dir), device, args.val_copies)
+    data = LensData(find_data_dir(args.data_dir), device, args.val_copies, args.aug)
     out = Path(args.out_dir) / args.name
     out.mkdir(parents=True, exist_ok=True)
     gpu = torch.cuda.get_device_name(0) if device == "cuda" else "cpu"
