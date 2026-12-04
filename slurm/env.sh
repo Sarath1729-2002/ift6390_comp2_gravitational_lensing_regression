@@ -4,8 +4,7 @@ BIG="${SCRATCH:-$HOME}"
 export LENS_VENV="${LENS_VENV:-$BIG/envs/lens}"
 export PIP_CACHE_DIR="$BIG/.cache/pip"
 export HF_HOME="$BIG/.cache/huggingface"
-export TORCH_HOME="$BIG/.cache/torch"
-export XDG_CACHE_HOME="$BIG/.cache"
+# (jobs move all caches to the node's local disk, see slurm/node.sh)
 if [ -n "${LENS_CONDA_ENV:-}" ]; then
     eval "$(conda shell.bash hook)"          # alternative: export LENS_CONDA_ENV=<env> to use conda
     conda activate "$LENS_CONDA_ENV"

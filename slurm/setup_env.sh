@@ -27,6 +27,8 @@ python -c "import torch, timm; print('torch', torch.__version__, 'cuda', torch.v
 
 [ -f data/train_images.npy ] || unzip -o -q data/galaxy-mass-regression.zip -d data/
 python scripts/fetch_weights.py
+# the jobs unpack this one file onto the node's local disk (fast) instead of reading the venv's ~20k files
+[ -z "${LENS_CONDA_ENV:-}" ] && tar -C "$(dirname "$LENS_VENV")" -cf "$LENS_VENV.tar" "$(basename "$LENS_VENV")"
 python scripts/make_sweep.py
 mkdir -p logs runs results
 python -m pytest -q tests --ignore=tests/test_pipeline.py   # fast checks; the slow end-to-end test runs in slurm/smoke.sh

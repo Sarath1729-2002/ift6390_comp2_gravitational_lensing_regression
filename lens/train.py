@@ -4,8 +4,10 @@
 #         <out-dir>/<name>/fold<k>.json (settings, val MAE, timing). scripts/merge_folds.py assembles the folds.
 import argparse
 import copy
+import faulthandler
 import json
 import random
+import signal
 import time
 from pathlib import Path
 
@@ -97,6 +99,7 @@ def train_fold(args, data, fold, device):
     model = LensRegressor(args.backbone, args.img_size, bool(args.pretrained), args.width,
                           args.weights_dir).to(device)
     model = model.to(memory_format=torch.channels_last)
+    print(f"[{args.name}] fold {fold}: model ready ({time.strftime('%H:%M:%S')})", flush=True)
     ema = EMA(model, args.ema) if args.ema > 0 else None
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
     steps_per_epoch = int(np.ceil(len(train_idx) / args.batch))
@@ -108,6 +111,7 @@ def train_fold(args, data, fold, device):
     log_every = args.log_every or max(1, args.epochs // 10)
     history = []
     start = time.time()
+    print(f"[{args.name}] fold {fold}: optimiser ready, training starts ({time.strftime('%H:%M:%S')})", flush=True)
 
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -148,6 +152,8 @@ def train_fold(args, data, fold, device):
 
 def main(argv=None):
     args = parse_args(argv)
+    faulthandler.register(signal.SIGUSR1)       # kill -USR1 <pid> prints where a stuck process is waiting
+    print(f"[{args.name}] python started ({time.strftime('%H:%M:%S')})", flush=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     torch.backends.cudnn.benchmark = True
     data = LensData(find_data_dir(args.data_dir), device, args.val_copies)
