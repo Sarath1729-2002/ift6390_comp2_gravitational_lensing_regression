@@ -25,7 +25,7 @@ def test_test_noise_level_matches_measurement():
     assert 0.12 < noise.min() and noise.max() < 0.15
 
 
-@pytest.mark.parametrize("aug", ["bilinear", "exact"])
+@pytest.mark.parametrize("aug", ["bilinear", "exact", "bicubic"])
 def test_move_puts_lens_where_it_says(fake_data, aug):
     # move a ring centred at the image centre; its light-weighted centroid must land on centre_px
     data = LensData(fake_data / "data", "cpu", aug=aug)

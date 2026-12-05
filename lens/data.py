@@ -96,6 +96,8 @@ class LensData:
     def move(self, x, generator=None):
         if self.aug == "exact":
             return self.move_exact(x, generator)
+        if self.aug == "bicubic":       # any angle and sub-pixel shift, sharp up to frequency 0.3 like the test
+            return self.move_bilinear(x, generator, mode="bicubic")
         return self.move_bilinear(x, generator)
 
     def move_exact(self, x, generator=None):
@@ -120,7 +122,7 @@ class LensData:
         moved = padded[img, 0, rows.unsqueeze(2), cols.unsqueeze(1)].unsqueeze(1)
         return moved, shift.float()                                   # centre (x, y) in pixels
 
-    def move_bilinear(self, x, generator=None):
+    def move_bilinear(self, x, generator=None, mode="bilinear"):
         # random flip, rotation and shift of each clean image (black background, so no edge artefacts).
         # affine_grid maps output position p to input position A p + t. The lens centre (input 0) ends up at
         # p = -A^-1 t; we choose where it should land (centre_px) and solve for t. 1 pixel = 1/32 grid units.
@@ -135,7 +137,7 @@ class LensData:
         t = -(a @ (centre_px / 32).unsqueeze(2)).squeeze(2)
         theta = torch.cat([a, t.unsqueeze(2)], 2)
         grid = F.affine_grid(theta, list(x.shape), align_corners=False)
-        moved = F.grid_sample(x, grid, mode="bilinear", padding_mode="zeros", align_corners=False)
+        moved = F.grid_sample(x, grid, mode=mode, padding_mode="zeros", align_corners=False)
         return moved, centre_px
 
     def make_val_copies_cpu(self):
