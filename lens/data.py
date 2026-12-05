@@ -36,6 +36,20 @@ def kfold_splits(n):
     return list(KFold(5, shuffle=True, random_state=SEED).split(np.arange(n)))
 
 
+def shift_rows(img, amount, freq):
+    # move row y of each image sideways by amount[i, y] pixels (sub-pixel, via a phase ramp along x)
+    spec = torch.fft.fft(img, dim=-1)
+    phase = torch.exp(-2j * np.pi * amount[:, None, :, None] * freq.view(1, 1, 1, -1))
+    return torch.fft.ifft(spec * phase, dim=-1).real
+
+
+def shift_cols(img, amount, freq):
+    # move column x of each image up/down by amount[i, x] pixels (sub-pixel, via a phase ramp along y)
+    spec = torch.fft.fft(img, dim=-2)
+    phase = torch.exp(-2j * np.pi * amount[:, None, None, :] * freq.view(1, 1, -1, 1))
+    return torch.fft.ifft(spec * phase, dim=-2).real
+
+
 class LensData:
     """Loads the competition data onto one device and provides the noise / geometry / normalisation."""
 
@@ -98,22 +112,48 @@ class LensData:
             return self.move_exact(x, generator)
         if self.aug == "bicubic":       # any angle and sub-pixel shift, sharp up to frequency 0.3 like the test
             return self.move_bilinear(x, generator, mode="bicubic")
+        if self.aug == "fourier":       # any angle and sub-pixel shift, no blur at all
+            return self.move_fourier(x, generator)
         return self.move_bilinear(x, generator)
 
-    def move_exact(self, x, generator=None):
+    def move_fourier(self, x, generator=None):
+        # Lossless moves done in the frequency domain (the images are smooth, i.e. band-limited):
+        #   1) exact 90-degree rotation and flip
+        #   2) remaining rotation in [-45, 45] degrees as three shears (Paeth / Unser), each shear being a
+        #      sub-pixel shift of every row (or column) by a phase ramp
+        #   3) sub-pixel shift of the whole image by a phase ramp (+-10 px)
+        # The image is zero-padded to 128 px first so nothing wraps around, then cropped back to 64.
+        n, dev = len(x), x.device
+        angle = (torch.rand(n, device=dev, generator=generator) * 2 - 1) * np.pi / 4
+        shift = (torch.rand(n, 2, device=dev, generator=generator) * 2 - 1) * SHIFT_SIZE
+        out, _ = self.move_exact(x, generator, max_shift=0)            # 90-degree rotation + flip only
+        big = F.pad(out, (32, 32, 32, 32))                             # (n, 1, 128, 128), centre at 63.5
+        pos = torch.arange(128, device=dev, dtype=torch.float32) - 63.5
+        freq = torch.fft.fftfreq(128, device=dev)
+        a, b = -torch.tan(angle / 2), torch.sin(angle)
+        big = shift_rows(big, a.view(n, 1) * pos.view(1, 128), freq)  # row y moves by a * y
+        big = shift_cols(big, b.view(n, 1) * pos.view(1, 128), freq)  # column x moves by b * x
+        big = shift_rows(big, a.view(n, 1) * pos.view(1, 128), freq)
+        spec = torch.fft.fft2(big)
+        ramp = freq.view(1, 1, 1, 128) * shift[:, 0].view(n, 1, 1, 1) + freq.view(1, 1, 128, 1) * shift[:, 1].view(n, 1, 1, 1)
+        big = torch.fft.ifft2(spec * torch.exp(-2j * np.pi * ramp)).real
+        return big[:, :, 32:96, 32:96].contiguous(), shift              # centre (x, y) in pixels
+
+    def move_exact(self, x, generator=None, max_shift=None):
         # random 90-degree rotation, flip and whole-pixel shift (+-10 px): every pixel is copied, none averaged.
         # The shift pads with zeros (black sky) and crops, so nothing wraps around.
         n, dev = len(x), x.device
         k = torch.randint(0, 4, (n,), device=dev, generator=generator)
         flip = torch.rand(n, device=dev, generator=generator) < 0.5
-        shift = torch.randint(-int(SHIFT_SIZE), int(SHIFT_SIZE) + 1, (n, 2), device=dev, generator=generator)
+        m = int(SHIFT_SIZE) if max_shift is None else max_shift
+        shift = torch.randint(-m, m + 1, (n, 2), device=dev, generator=generator)
         out = x.clone()
         for kk in range(1, 4):
             pick = k == kk
             if pick.any():
                 out[pick] = torch.rot90(x[pick], kk, dims=(2, 3))
         out[flip] = torch.flip(out[flip], dims=(3,))
-        pad = int(SHIFT_SIZE)
+        pad = max(m, 1)
         padded = F.pad(out, (pad, pad, pad, pad))
         base = torch.arange(64, device=dev)
         rows = (pad - shift[:, 1]).unsqueeze(1) + base               # (n, 64): content moves down by dy
